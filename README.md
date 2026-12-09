@@ -92,7 +92,7 @@ This flow explains how to integrate Mivpay as a custom payment gateway into your
 
 4. The "Confirm Payment" Trigger: There is only one button on the Mivpay UI. When the customer clicks "Confirm Payment", Mivpay simultaneously executes two actions:
 
-   Pass UTR Back: It triggers window.opener.postMessage({ utr: '...' }, '\*') to send the UTR back to your active e-commerce checkout tab (caught by the listener in Step 2).
+   Pass UTR Back (Origin-Restricted): It extracts the target origin from `vurl` and It triggers window.opener.postMessage({ utr: '...' }, targetOrigin) to send the UTR back to your active e-commerce checkout tab (caught by the listener in Step 2).
 
    Auto-Open Contact App: It automatically calls window.open using the provided ct and ci. This directly opens the customer's WhatsApp or Email client with a pre-written message containing your vurl?utr={utr}.
 

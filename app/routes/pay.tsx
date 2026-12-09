@@ -138,7 +138,19 @@ const Pay = () => {
   const handleSendUTR = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const vurlWithUTR = vurl + "?utr=" + customerPaymentInfo.utr;
+    let vurlWithUTR = "";
+    let targetOrigin = "";
+
+    if (vurl) {
+      try {
+        const parsedVurl = new URL(vurl);
+        targetOrigin = parsedVurl.origin;
+        parsedVurl.searchParams.set("utr", customerPaymentInfo.utr);
+        vurlWithUTR = parsedVurl.toString();
+      } catch (err) {
+        console.error("Invalid vurl provided:", err);
+      }
+    }
 
     // sends utr back to the tab which opened this page
     if (window.opener) {
@@ -147,7 +159,7 @@ const Pay = () => {
           status: "SUCCESS",
           utr: customerPaymentInfo.utr,
         },
-        "*",
+        targetOrigin,
       );
     }
 
