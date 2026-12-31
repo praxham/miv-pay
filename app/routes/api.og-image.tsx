@@ -3,7 +3,7 @@ import { Resvg } from "@resvg/resvg-js";
 import type { Route } from "./+types/api.og.image";
 import poppins400 from "../assets/fonts/poppins-400.woff?inline";
 import poppins700 from "../assets/fonts/poppins-700.woff?inline";
-import { readableAmount } from "~/functions";
+import { readableAmountIN, readableAmountUS } from "~/functions";
 
 const dataUrlToBuffer = (dataUrl: string) =>
   Buffer.from(dataUrl.split(",")[1], "base64");
@@ -15,6 +15,10 @@ export async function loader({ request }: Route.LoaderArgs): Promise<Response> {
   try {
     const url = new URL(request.url);
     const am = url.searchParams.get("am") || "0";
+    const isPayPal = url.searchParams.has("paypalMeURL");
+    const amount = isPayPal
+      ? `$${readableAmountUS(am)}`
+      : `Rs. ${readableAmountIN(am)}`;
 
     const svg = await satori(
       <div
@@ -44,9 +48,7 @@ export async function loader({ request }: Route.LoaderArgs): Promise<Response> {
           <div style={{ fontSize: 50, fontWeight: 500, color: "#333333" }}>
             Requested
           </div>
-          <div style={{ fontSize: 100, fontWeight: 500 }}>
-            Rs. {readableAmount(am)}
-          </div>
+          <div style={{ fontSize: 100, fontWeight: 500 }}>{amount}</div>
         </div>
         <div
           style={{

@@ -76,18 +76,6 @@ const Pay = () => {
   useEffect(() => {
     const checkLinkValidity = async () => {
       try {
-        console.log(JSON.stringify({
-          pn,
-          pa,
-          am,
-          tn,
-          ct,
-          ci,
-          ra,
-          vurl,
-          paypalMeURL,
-          sig,
-        }))
         const response = await fetch("/api/verify-link", {
           method: "POST",
           headers: {
