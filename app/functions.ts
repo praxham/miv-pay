@@ -49,7 +49,7 @@ export const buildPaymentSignaturePayload = (input: {
     input.ci ?? "",
     input.ra != null ? String(input.ra) : "",
     input.vurl ?? "",
-    input.paypalMeURL ?? "",
+    ...(input.paypalMeURL ? [input.paypalMeURL] : []),
   ].join("|");
 }
 

@@ -2,7 +2,7 @@ import z from "zod";
 
 export const UPI_REGEX = /^[a-zA-Z0-9.\-_]{2,50}@[a-zA-Z]{2,}$/;
 export const PAYPAL_ME_PATTERN =
-  "^(?:https?://)?(?:www\\.)?paypal\\.me/[A-Za-z0-9._\\-]+(?:/\\d+(?:\\.\\d{1,2})?(?:/?[A-Za-z]{3})?)?/?$";
+  "^https://(?:www\\.)?paypal\\.me/[A-Za-z0-9._\\-]+/?$";
 export const PHONE_REGEX = /^\d{10,15}$/;
 
 export const upiId = (message = "Invalid UPI ID") =>

@@ -111,18 +111,19 @@ const CreatePaymentLink = () => {
         },
         body: JSON.stringify({
           pn: cleanValue(pn),
-          pa: cleanValue(pa),
+          pa: isPayPalMeMode ? undefined : cleanValue(pa),
           am: cleanValue(am),
           tn: cleanValue(tn),
           ct: cleanValue(validCt),
           ci: cleanValue(ci),
-          ra: cleanValue(ra),
-          paypalMeURL: cleanValue(paypalMeURL),
+          ra: isPayPalMeMode ? undefined : cleanValue(ra),
+          paypalMeURL: isPayPalMeMode ? cleanValue(paypalMeURL) : undefined,
         }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const data = await response.json();
         if (Array.isArray(data.errors) && data.errors.length > 0) {
           data.errors.forEach((error: { message?: string; path?: PropertyKey[] }) => {
             const field = error.path?.length ? `${String(error.path[0])}: ` : "";
@@ -133,12 +134,11 @@ const CreatePaymentLink = () => {
         }
       }
 
-      const data = await response.json();
-
       const link = data.data?.link;
       return link;
     } catch (error) {
       console.error(error);
+      toast.error("Link generation failed");
     }
   };
 

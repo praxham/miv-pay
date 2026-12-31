@@ -5,7 +5,7 @@ import paytmIcon from "../assets/paytm.png";
 import phonepayIcon from "../assets/phonepay.png";
 import upiIcon from "../assets/upi.png";
 import rupeeScanner from "../assets/rupee-scanner.svg";
-import { UPI_REGEX, upiId } from "~/validation-schema";
+import { UPI_REGEX } from "~/validation-schema";
 import { useSearchParams } from "react-router";
 import type { Route } from "../+types/root";
 import {extractUsernameFromPaypalUrl, readableAmountIN, readableAmountUS} from "~/functions";
@@ -166,7 +166,6 @@ const Pay = () => {
         targetOrigin = parsedVurl.origin;
         const paramKey = isUTRAvailable ? "utr" : "paypalTransactionID";
         parsedVurl.searchParams.set(paramKey, transactionVerificationID);
-        vurlWithTransactionID = parsedVurl.toString();
         vurlWithTransactionID = parsedVurl.toString();
       } catch (err) {
         console.error("Invalid vurl provided:", err);
