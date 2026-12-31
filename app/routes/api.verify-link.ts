@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Route } from "./+types/api.verify-link";
 import { verifyLinkSchema } from "~/validation-schema";
-import { createSignature } from "~/functions";
+import {buildPaymentSignaturePayload, createSignature} from "~/functions";
 import type { LoaderFunctionArgs } from "react-router";
 import { corsHeaders } from "~/constants";
 
@@ -40,7 +40,7 @@ export async function action({ request }: Route.ActionArgs): Promise<Response> {
       );
     }
 
-    const { pn, pa, am, tn, ct, ci, ra, vurl, sig } = result.data;
+    const { pn, pa, am, tn, ct, ci, ra, vurl, paypalMeURL, sig } = result.data;
 
     if (!sig) {
       return Response.json(
@@ -58,7 +58,17 @@ export async function action({ request }: Route.ActionArgs): Promise<Response> {
     } else {
       validCt = ct;
     }
-    const dataToVerify = `${pa}|${am}|${pn || ""}|${tn || ""}|${validCt || ""}|${ci || ""}|${ra || ""}|${vurl || ""}`;
+    const dataToVerify = buildPaymentSignaturePayload({
+      pn,
+      pa,
+      am,
+      tn,
+      ct,
+      ci,
+      ra,
+      vurl,
+      paypalMeURL,
+    });
     const calculatedSignature = await createSignature(dataToVerify);
 
     const isValid = safeEqual(String(calculatedSignature), String(sig));

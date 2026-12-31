@@ -1,10 +1,8 @@
 import { generateLinkSchema } from "~/validation-schema";
 import type { Route } from "./+types/api.generate-link";
-import { createSignature } from "~/functions";
+import {buildPaymentSignaturePayload, createSignature} from "~/functions";
 import type { LoaderFunctionArgs } from "react-router";
 import { corsHeaders } from "~/constants";
-
-
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   // for browser preflight check
@@ -34,20 +32,36 @@ export async function action({ request }: Route.ActionArgs): Promise<Response> {
       );
     }
 
-    const { pn, pa, am, tn, ct, ci, ra, vurl } = result.data;
+    const { pn, pa, am, tn, ct, ci, ra, vurl, paypalMeURL } = result.data;
     let validCt;
     if (ct === "whatsapp" && ci?.length === 0) {
       validCt = "";
     } else {
       validCt = ct;
     }
-    const dataToProtect = `${pa}|${am}|${pn || ""}|${tn || ""}|${validCt || ""}|${ci || ""}|${ra || ""}|${vurl || ""}`;
+    const paypalMeURLWithAmount =
+      paypalMeURL && `${paypalMeURL.replace(/\/$/, "")}/${am}USD`;
+    const dataToProtect = buildPaymentSignaturePayload({
+      pn,
+      pa,
+      am,
+      tn,
+      ct,
+      ci,
+      ra,
+      vurl,
+      paypalMeURL: paypalMeURLWithAmount,
+    });
+
+    const signed = { pn, pa, am: String(am), tn, ct, ci, ra, vurl, paypalMeURL: paypalMeURLWithAmount };
     const signature = await createSignature(dataToProtect);
 
-    const url = new URL(request.url);
-    const baseUrl = `${url.protocol}//${url.host}`;
-
-    const link = `${baseUrl}/pay/?${pn ? `pn=${encodeURIComponent(pn)}` : ""}&pa=${pa}&am=${am}${tn ? `&tn=${encodeURIComponent(tn)}` : ""}${validCt ? `&ct=${validCt}` : ""}${ci ? `&ci=${ci}` : ""}${ra ? `&ra=${ra}` : ""}${vurl ? `&vurl=${vurl}` : ""}&sig=${signature}`;
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(signed)) {
+      if (value) params.set(key, value);
+    }
+    params.set("sig", signature);
+    const link = `${new URL(request.url).origin}/pay/?${params}`;
 
     return Response.json({
       success: true,
