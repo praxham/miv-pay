@@ -1,6 +1,8 @@
 import z from "zod";
 
 export const UPI_REGEX = /^[a-zA-Z0-9.\-_]{2,50}@[a-zA-Z]{2,}$/;
+export const PAYPAL_ME_PATTERN =
+  "^https://(?:www\\.)?paypal\\.me/[A-Za-z0-9._\\-]+/?$";
 export const PHONE_REGEX = /^\d{10,15}$/;
 
 export const upiId = (message = "Invalid UPI ID") =>
@@ -8,14 +10,20 @@ export const upiId = (message = "Invalid UPI ID") =>
 
 export const generateLinkSchema = z
   .object({
-    pa: upiId(),
-    am: z.union([z.string(), z.number()]),
+    pa: upiId().optional(),
+    am: z
+      .union([z.string(), z.number()])
+      .refine(
+        (v) => /^\d+(\.\d{1,2})?$/.test(String(v)) && Number(v) > 0,
+        "Amount must be a positive number with up to 2 decimals",
+      ),
     pn: z.string().optional(),
     tn: z.string().optional(),
     ct: z.enum(["email", "whatsapp"]).optional(),
     ci: z.string().optional(),
     ra: upiId().optional(),
     vurl: z.url().optional(),
+    paypalMeURL: z.url().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.ct === "whatsapp") {
@@ -55,6 +63,22 @@ export const generateLinkSchema = z
       ctx.addIssue({
         code: "custom",
         message: "Please provide contact information to send the VURL.",
+        path: ["ci"],
+      });
+    }
+    if (data.paypalMeURL && data.pa) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Only one payment method can be active at a time, choose between paypal.me or upi id",
+        path: ["ci"],
+      });
+    }
+    if (!data.paypalMeURL && !data.pa) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Atleast one payment medium to receive payment should be choosen, choose between paypal.me or upi id",
         path: ["ci"],
       });
     }

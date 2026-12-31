@@ -172,6 +172,29 @@ This flow explains how to integrate Mivpay as a custom payment gateway into your
 
 **(ct, ci, pn, tn, ra, vurl are optional, ct: "whatsapp" | "email",)**
 
+## PayPal.Me Support (Experimental)
+
+`/api/generate-link` can also create PayPal.Me payment links. Send `paypalMeURL` instead of `pa`; sending both returns an error.
+
+| Parameter | Required | Description |
+| --- | --- | --- |
+| `paypalMeURL` | Yes | Your profile URL, e.g. `https://paypal.me/username` (include `https://`, without an amount) |
+| `am` | Yes | Amount in USD, up to 2 decimals |
+| `ct` | No | `email` or `whatsapp` |
+| `ci` | With `ct` | Email address, or WhatsApp number with country code (digits only) |
+| `vurl` | No | Verification URL (needs `ct` and `ci`). The transaction ID is added as `paypalTransactionID` |
+
+```json
+{
+  "paypalMeURL": "https://paypal.me/username",
+  "am": "25",
+  "ct": "email",
+  "ci": "you@example.com"
+}
+```
+
+This feature is experimental. If you run into problems, please [open an issue](https://github.com/praxham/miv-pay/issues).
+
 ecom integration example:
 
 1. https://github.com/praxham/madeinvikhroli/commit/8b5f9a6e7a4cf36faa1b3c83aae7f7352b31e091 (commit 1/2)
